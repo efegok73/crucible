@@ -94,11 +94,13 @@ An audit is worthless if the researcher cannot immediately grasp the exact metho
 
 1. **Open Workspace:** Open the `crucible` repository in your agentic IDE.
 2. **Place Primary Document:** Put your PDF, Word, or Markdown document in your working directory (e.g., `data/` or `sources/`).
-3. **Ground-Truth Immutability (v7.3 Rule):** Do NOT chunk or summarize. Deterministic indexing is mandatory: The agent automatically runs `python scripts/index_source.py data/paper.pdf -o data/paper_indexed.txt` to generate `[P:xxxx]` coordinates, and enforces strict Single-Document Grounding (routing unverified external literature checks solely to Section 5 as `[EXTERNAL VERIFICATION CANDIDATE]`).
+3. **Ground-Truth Immutability (v7.4 Rule):** Do NOT chunk or summarize. Deterministic indexing is mandatory: The agent automatically runs `python scripts/index_source.py data/paper.pdf -o data/paper_indexed.txt` to generate `[P:xxxx]` coordinates, and enforces strict Single-Document Grounding (routing unverified external literature checks solely to Section 5 as `[EXTERNAL VERIFICATION CANDIDATE]`).
 4. **Issue Command:**
    > *"CRUCIBLE audit: @data/paper.pdf"*  
-   *(Or: "Audit `@data/paper.pdf` using CRUCIBLE v7.3. Execute the primary audit in the native substrate language of the paper, then localize with dual anchors and run crucible_linter.py until verified.")*
+   *(Or: "Audit `@data/paper.pdf` using CRUCIBLE v7.4. Execute the primary audit in the native substrate language of the paper, then localize with dual anchors and run crucible_linter.py until verified.")*
 5. **Inspect Sealed Output:** The agent runs the linter and compiles the final verified HTML monograph with the green verification seal.
+
+> 📘 **ChatGPT Desktop (Codex) Step-by-Step Guide (TR):** [`docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf`](docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf)
 
 ---
 

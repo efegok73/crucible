@@ -123,14 +123,16 @@ Bu modda dosyaları tek tek kopyalayıp yapıştırmazsınız; klasördeki anaya
    IDE'nizi açarak `crucible` reposunu çalışma alanı olarak yükleyin.
 2. **Belgenizi Yerleştirin:**  
    İncelenecek eseri (PDF, Word veya Markdown) çalışma klasörünüze (örneğin `data/` veya `kaynaklar/`) ekleyin.
-3. **Kaynak Metin Dokunulmazlığı (v7.3 Kuralı):**  
+3. **Kaynak Metin Dokunulmazlığı (v7.4 Kuralı):**  
    - Eseri asla 20-25 sayfalık parçalara bölmeyin veya özetlemeyin.
    - İndeksleme adımı deterministik çıpalama için zorunludur: Ajan, analiz öncesinde otomatik olarak `python scripts/index_source.py data/eser.pdf -o data/eser_indeksli.txt` komutuyla `[P:xxxx]` kütüğünü oluşturur ve yalnızca o tek birincil belgeye odaklanır (doğrulanmamış dış literatür kontrollerini yalnızca 5. Bölüme `[DIŞ DOĞRULAMA ADAYI]` olarak yazar).
 4. **Komut Verin:**  
    > *"CRUCIBLE analizine al: @data/eser.pdf"*  
-   *(Veya: "Klasördeki `@data/eser.pdf` eserini CRUCIBLE v7.3 kurallarıyla analiz et. Kaynak dilde birincil denetimi mühürle, ardından hedef dilde akıcı ve berrak yerelleştirilmiş raporu üretip linter'ı çalıştır.")*
+   *(Veya: "Klasördeki `@data/eser.pdf` eserini CRUCIBLE v7.4 kurallarıyla analiz et. Kaynak dilde birincil denetimi mühürle, ardından hedef dilde akıcı ve berrak yerelleştirilmiş raporu üretip linter'ı çalıştır.")*
 5. **Mühürlü Çıktıyı Alın:**  
    Ajan analizi tamamlar, `scripts/crucible_linter.py` çalıştırıp `[PASS]` alır ve yayına hazır `.html` raporunu üretir.
+
+> 📘 **ChatGPT Masaüstü (Codex) Adım Adım Kurulum Kılavuzu (PDF):** [`docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf`](docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf)
 
 ---
 
