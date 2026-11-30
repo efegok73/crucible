@@ -1,9 +1,9 @@
-# ⚖️ CRUCIBLE (Mayın Tarlası Model v7.3) — Grounded Epistemic Auditing Framework
+# ⚖️ CRUCIBLE (Mayın Tarlası Model v7.4) — Grounded Epistemic Auditing Framework
 
 **Transform frontier AI from a polite summarizer into an uncompromising, source-grounded scientific referee.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/Version-7.3-emerald.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-7.4-emerald.svg)](CHANGELOG.md)
 [![Whitepaper](https://img.shields.io/badge/Whitepaper-Technical_Report-blueviolet.svg)](docs/CRUCIBLE_v7.1_Whitepaper.md)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-9_Cases_Validated-success.svg)](docs/BENCHMARKS.md)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-informational.svg)](https://www.python.org/)

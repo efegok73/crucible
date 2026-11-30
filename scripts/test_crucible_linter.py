@@ -896,6 +896,67 @@ Tezin aldığı hasar ve asgari epistemik bedel özetlenmektedir.
             f"Expected EMPTY PRIMARY SOURCE error, got: {res.errors}",
         )
 
+    def test_v74_l6_external_tag_in_status_column(self):
+        """v7.4 L6: [DIŞ KAYNAK] in Column 3 (Kaynak Durumu & Türü) exempts the row from grounding check."""
+        source_text = "Fârâbî'nin erdemli medeniyet teorisi burada incelenmektedir."
+        source_path = self._create_report(source_text)
+        matrix = """
+## CLAIMS-SOURCE AUDIT MATRIX
+| Tez / İddia | Dayandığı Temel Kaynak | Kaynak Durumu & Türü | Metodolojik Hüküm |
+|---|---|---|---|
+| Fârâbî medeniyeti | Fârâbî erdemli medeniyet | Birincil Metin | Doğrudan mevcuttur. |
+| Karşılaştırma tezi | Aristo, Nikomakhos'a Etik | [DIŞ KAYNAK] İkincil Eser | Metodolojik hüküm. |
+"""
+        md = make_valid_document(include_k8_table=False, extra_sections=matrix)
+        res = CrucibleLinter(self._create_report(md), source_path=source_path, allow_localized=True).validate()
+        self.assertTrue(res.passed, f"L6 failed: [DIŞ KAYNAK] in 3rd col was not exempted: {res.errors}")
+        self.assertFalse(any("Nikomakhos" in e for e in res.errors))
+
+    def test_v74_l7_multi_anchor_cell_cleanup(self):
+        """v7.4 L7: Multi-anchor citations like [P:0001, P:0002] are cleanly stripped and do not leave orphan artifacts."""
+        source_text = "Fârâbî'nin Fusulü'l-medeni eserinde erdemli şehir tahlil edilir.\n\nİkinci paragraf metni buradadır."
+        source_path = self._create_report(source_text)
+        matrix = """
+## CLAIMS-SOURCE AUDIT MATRIX
+| Tez / İddia | Dayandığı Temel Kaynak | Kaynak Durumu & Türü | Metodolojik Hüküm |
+|---|---|---|---|
+| Şehir tahlili | Fusulü'l-medeni [P:0001, P:0002] | Birincil Eser | Tahlil mevcuttur. |
+"""
+        md = make_valid_document(include_k8_table=False, extra_sections=matrix)
+        res = CrucibleLinter(self._create_report(md), source_path=source_path, allow_localized=True).validate()
+        self.assertTrue(res.passed, f"L7 failed: Multi-anchor in cell left orphan artifact: {res.errors}")
+
+    def test_v74_l8_scholarly_transliteration_matching(self):
+        """v7.4 L8: Scholarly transliteration characters (ż, ṣ, ḥ, î, â) match spaced hyphens and standard variants."""
+        source_text = "Fârâbî el - Medînetü’l - fâdıla ve Tahsilü's-saade adlı eserlerinde bu konuyu ele almaktadır."
+        source_path = self._create_report(source_text)
+        matrix = """
+## CLAIMS-SOURCE AUDIT MATRIX
+| Tez / İddia | Dayandığı Temel Kaynak | Kaynak Durumu & Türü | Metodolojik Hüküm |
+|---|---|---|---|
+| Faziletli Şehir | el-Medînetü’l-fâżıla | Birincil Eser | Metinde yer almaktadır. |
+| Saadet tahsili | Taḥṣîlü’s-saʿâde | Birincil Eser | Metinde mevcuttur. |
+"""
+        md = make_valid_document(include_k8_table=False, extra_sections=matrix)
+        res = CrucibleLinter(self._create_report(md), source_path=source_path, allow_localized=True).validate()
+        self.assertTrue(res.passed, f"L8 failed: Transliterated artifacts did not match source variants: {res.errors}")
+
+    def test_v74_l9_pdf_whitespace_word_split_quote(self):
+        """v7.4 L9: Quote verification tolerates PDF line-wrap word splits (e.g. 'dev letlerine' vs 'devletlerine')."""
+        source_text = (
+            "Fârâbî erdemli toplumda dev letlerine karşı olan adil tutumu açıklar. "
+            "Original Text (1990) and Historical Archive (1920) document these institutional frameworks."
+        )
+        source_path = self._create_report(source_text)
+        fals_quote = (
+            "Here we evaluate falsification criteria and evidentiary boundaries. "
+            'Fârâbî [P:0001] "devletlerine karşı olan adil tutumu" açıklar, '
+            "thereby demonstrating institutional governance under ethical standards."
+        )
+        md = make_valid_document(falsification_text=fals_quote)
+        res = CrucibleLinter(self._create_report(md), source_path=source_path, allow_localized=True).validate()
+        self.assertTrue(res.passed, f"L9 failed: Quote with line-wrap whitespace split was rejected: {res.errors}")
+
 
 if __name__ == '__main__':
     unittest.main()

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-CRUCIBLE v7.3 — Grounded Deterministic Epistemic Audit Linter
+CRUCIBLE v7.4 — Grounded Deterministic Epistemic Audit Linter
 =============================================================
 Parses AI-generated CRUCIBLE analysis reports and enforces
 constitutional compliance through structural, rhetorical,
@@ -10,7 +10,7 @@ Fixes addressed:
 - Z1-Z10 (v6.0: hollow sections, triage group capture, scope leak,
   narrow terms, Turkish word boundaries, lang detection, verification
   seal, testability, sys.exit, MathJax/regex ordering).
-- v7.0-v7.3 Zero-Vulnerability Grounding:
+- v7.0-v7.4 Zero-Vulnerability Grounding:
   * Primary source cross-checking via --source (pdf/docx/txt/md).
   * PyMuPDF (fitz) priority loading with pypdf / PyPDF2 fallbacks.
   * Multi-token AND logic for Claim-Source Matrix artifact grounding.
@@ -69,6 +69,31 @@ def tr_upper(text: str) -> str:
         return ""
     return text.replace('i', 'İ').replace('ı', 'I').upper()
 
+def normalize_scholarly_transliteration(text: str) -> str:
+    """Normalize Islamic studies / Orientalist / Arabic / Ottoman transliteration characters,
+    diacritics, ligatures, and spaced hyphens (e.g. 'el - Medînetü’l - fâżıla' -> 'el-medinetu'l-fadila').
+    """
+    if not text:
+        return ""
+    char_map = {
+        'ż': 'd', 'Ż': 'd', 'ḍ': 'd', 'Ḍ': 'd',
+        'ṣ': 's', 'Ṣ': 's',
+        'ḥ': 'h', 'Ḥ': 'h', 'ḫ': 'h', 'Ḫ': 'h',
+        'ṭ': 't', 'Ṭ': 't',
+        'ẓ': 'z', 'Ẓ': 'z', 'ẕ': 'z', 'Ẕ': 'z',
+        'ṯ': 's', 'Ṯ': 's',
+        'ʿ': '', 'ʾ': '', '‘': '', '’': "'", '`': "'",
+        'ā': 'a', 'Ā': 'a', 'â': 'a', 'Â': 'a',
+        'ī': 'i', 'Ī': 'i', 'î': 'i', 'Î': 'i',
+        'ū': 'u', 'Ū': 'u', 'û': 'u', 'Û': 'u',
+    }
+    res = text
+    for src, dst in char_map.items():
+        res = res.replace(src, dst)
+    # Collapse spaced hyphens often found in PDF ligatures (e.g. 'el - Medîne' -> 'el-Medîne')
+    res = re.sub(r'\s*-\s*', '-', res)
+    return unicodedata.normalize('NFKD', res)
+
 def detect_text_language(text: str) -> str:
     """Universal multi-lingual script and stop-word language detector.
     Supports CJK (zh), Arabic (ar), Cyrillic (ru), Hebrew (he), Japanese (ja),
@@ -121,8 +146,8 @@ MIN_SECTION_WORDS = 15        # Z1: Minimum words for a non-hollow section
 MIN_PAYLOAD_LINES = 30        # Minimum report length (lines)
 MIN_PAYLOAD_CHARS = 1500      # Minimum report length (characters)
 
-# Z5: Turkish-aware word boundary (replaces fragile \b)
-_TR_ALPHA = r'a-zA-ZçÇğĞıİöÖşŞüÜâÂîÎûÛ'
+# Z5: Turkish-aware word boundary (replaces fragile \b), includes Islamic studies & Orientalist transliteration
+_TR_ALPHA = r'a-zA-ZçÇğĞıİöÖşŞüÜâÂîÎûÛżŻḍḌṣṢḥḤḫḪṭṬẓẒẕẔṯṮāĀīĪūŪ'
 _WB_L = rf'(?<![{_TR_ALPHA}])'   # left boundary
 _WB_R = rf'(?![{_TR_ALPHA}])'    # right boundary
 
@@ -843,10 +868,10 @@ class CrucibleLinter:
                     f"CRUCIBLE V7 mandates active, fluent academic Turkish over mechanical translations."
                 )
 
-    # ── Phase 4: Grounded Source Verification (v7.3) ──
+    # ── Phase 4: Grounded Source Verification (v7.4) ──
 
     def validate_source_grounding(self):
-        """CRUCIBLE v7.3: Grounded Verification against primary source document.
+        """CRUCIBLE v7.4: Grounded Verification against primary source document.
         Ensures zero-hallucination of primary source artifacts and verifies quoted anchors."""
         if not self.source_path:
             self._info("Source grounding check skipped (no --source provided; running in unanchored mode).")
@@ -897,6 +922,7 @@ class CrucibleLinter:
 
         source_dehyphen = re.sub(r'(\w+)-\s*\n\s*(\w+)', r'\1\2', self.source_full_text)
         source_lower = tr_lower(source_dehyphen)
+        source_norm_translit = tr_lower(normalize_scholarly_transliteration(source_dehyphen))
         source_name = os.path.basename(self.source_path)
         external_marker_re = re.compile(
             r'\[\s*(?:DIŞ\s+KAYNAK|EXTERNAL\s+SOURCE|DIŞ\s+L[İI]TERATÜR|EXTERNAL)\b',
@@ -956,14 +982,21 @@ class CrucibleLinter:
             if not source_col:
                 continue
 
-            # Check if explicitly exempted as external comparison
-            if external_marker_re.search(source_col) or external_marker_re.search(cols[0]):
+            # Check if explicitly exempted as external comparison (checks source col, claim col, or status/type col)
+            is_external = (
+                bool(external_marker_re.search(source_col))
+                or bool(external_marker_re.search(cols[0]))
+                or (len(cols) > 2 and bool(external_marker_re.search(cols[2])))
+            )
+            if is_external:
                 self._info(f"External literature artifact exempted: '{source_col[:45]}'")
                 continue
 
-            clean_source = re.sub(r'\[P:\d+\]', '', source_col)
+            clean_source = re.sub(r'`?\[P:[^\]]+\]`?', '', source_col)
             clean_source = re.sub(r'\[\s*(?:Sayfa|sayfa|p\.|pp\.|s\.|ss\.)\s*\d+(?:[-–—]\d+)?\s*\]', '', clean_source, flags=re.IGNORECASE)
             clean_source = re.sub(r'[*_`]', '', clean_source)
+            clean_source = re.sub(r'\b(?:P:)?\d+\s*\]', '', clean_source)
+            clean_source = re.sub(r'\[\s*(?:P:)?\d+\b', '', clean_source)
             sub_artifacts = [s.strip() for s in re.split(r'[,;]|\bve\b|\band\b', clean_source) if s.strip()]
 
             for artifact in sub_artifacts:
@@ -979,13 +1012,22 @@ class CrucibleLinter:
 
                 found = False
                 art_lower = tr_lower(artifact_clean)
-                if len(art_lower) <= 40 and art_lower in source_lower:
+                art_translit = tr_lower(normalize_scholarly_transliteration(artifact_clean))
+
+                if len(art_lower) <= 40 and (art_lower in source_lower or art_translit in source_norm_translit):
                     found = True
                 else:
                     matching_tokens = []
                     for tok in candidate_tokens:
-                        tok_re = rf'(?<![{_TR_ALPHA}]){re.escape(tr_lower(tok))}(?![{_TR_ALPHA}])'
-                        if re.search(tok_re, source_lower):
+                        tok_lower = tr_lower(tok)
+                        tok_translit = tr_lower(normalize_scholarly_transliteration(tok))
+                        tok_re = rf'(?<![{_TR_ALPHA}]){re.escape(tok_lower)}(?![{_TR_ALPHA}])'
+                        tok_translit_re = rf'(?<![{_TR_ALPHA}]){re.escape(tok_translit)}(?![{_TR_ALPHA}])'
+                        if (
+                            re.search(tok_re, source_lower)
+                            or (tok_translit and re.search(tok_translit_re, source_norm_translit))
+                            or (tok_translit and tok_translit in source_norm_translit)
+                        ):
                             matching_tokens.append(tok)
 
                     # Multi-token AND logic threshold to prevent phantom single-word leakage
@@ -1054,7 +1096,15 @@ class CrucibleLinter:
                     continue
                 verified_quotes.add(quote_key)
 
-                if norm_quote in source_normalized:
+                found_in_source = (norm_quote in source_normalized)
+                if not found_in_source:
+                    # Fallback with whitespace/soft-hyphen collapse (tolerates PDF line-wrap word splits like 'dev letlerine')
+                    q_compact = re.sub(r'[\s\xad]+', '', norm_quote)
+                    s_compact = re.sub(r'[\s\xad]+', '', source_normalized)
+                    if len(q_compact) >= 15 and q_compact in s_compact:
+                        found_in_source = True
+
+                if found_in_source:
                     # Check paragraph locality: +/- 1 neighbor window around cited [p_start..p_end]
                     if 1 <= p_start <= len(self.source_paragraphs) and p_end <= len(self.source_paragraphs):
                         w_start = max(0, p_start - 2)
@@ -1062,7 +1112,9 @@ class CrucibleLinter:
                         w_raw = " ".join(self.source_paragraphs[w_start:w_end])
                         w_dehyphen = re.sub(r'(\w+)-\s*\n\s*(\w+)', r'\1\2', w_raw)
                         w_text = unicodedata.normalize('NFKD', tr_lower(re.sub(r'\s+', ' ', w_dehyphen)))
-                        if norm_quote in w_text or norm_quote[:35] in w_text:
+                        w_compact = re.sub(r'[\s\xad]+', '', w_text)
+                        q_compact = re.sub(r'[\s\xad]+', '', norm_quote)
+                        if norm_quote in w_text or norm_quote[:35] in w_text or (len(q_compact) >= 15 and q_compact in w_compact):
                             self._info(f"Verified verbatim quote anchor at [P:{p_start}].")
                         else:
                             self._warn(
@@ -1211,11 +1263,11 @@ class CrucibleLinter:
             return f"""
     <div style="background:#0f172a;color:#f8fafc;border:2px solid #10b981;border-radius:8px;padding:18px 24px;margin-bottom:35px;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:10px">
-            <span style="font-weight:700;color:#34d399;font-size:1.1em;letter-spacing:.5px">🛡️ MAYIN TARLASI V7.3 — METNE DAYALI DETERMINİSTİK DOĞRULAMA MÜHRÜ</span>
-            <span style="background:#059669;color:#fff;padding:4px 12px;border-radius:4px;font-weight:700;font-size:.9em">[PASS] ANAYASAL UYUMLULUK ONAYLANDI (V7.3 METNE DAYALI)</span>
+            <span style="font-weight:700;color:#34d399;font-size:1.1em;letter-spacing:.5px">🛡️ MAYIN TARLASI V7.4 — METNE DAYALI DETERMINİSTİK DOĞRULAMA MÜHRÜ</span>
+            <span style="background:#059669;color:#fff;padding:4px 12px;border-radius:4px;font-weight:700;font-size:.9em">[PASS] ANAYASAL UYUMLULUK ONAYLANDI (V7.4 METNE DAYALI)</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:.9em;color:#cbd5e1">
-            <div><strong>Doğrulayıcı:</strong> <code>crucible_linter.py v7.3</code></div>
+            <div><strong>Doğrulayıcı:</strong> <code>crucible_linter.py v7.4</code></div>
             <div><strong>Yük (Payload):</strong> {self.result.lines} satır | {self.result.chars:,} karakter</div>
             <div><strong>Retorik Hijyen:</strong> {w_text}</div>
             <div><strong>Aktif Katmanlar:</strong> {layers_text}</div>
@@ -1224,7 +1276,7 @@ class CrucibleLinter:
             <div><strong>Doğrulama Zamanı:</strong> {timestamp}</div>
         </div>
         <div style="margin-top:10px;font-size:.82em;color:#94a3b8;border-top:1px dashed #334155;padding-top:8px">
-            Deterministik Doğrulama Damgası (v7.3) — Başlık analizi, anayasal regex süzgeci ve zemin metin çapraz doğrulamasıyla onaylanmış Markdown metninden derlenmiştir. Doğrulanmamış taslaklar bu mührü taşıyamaz.
+            Deterministik Doğrulama Damgası (v7.4) — Başlık analizi, anayasal regex süzgeci ve zemin metin çapraz doğrulamasıyla onaylanmış Markdown metninden derlenmiştir. Doğrulanmamış taslaklar bu mührü taşıyamaz.
         </div>
     </div>"""
 
@@ -1237,11 +1289,11 @@ class CrucibleLinter:
         return f"""
     <div style="background:#0f172a;color:#f8fafc;border:2px solid #10b981;border-radius:8px;padding:18px 24px;margin-bottom:35px;box-shadow:0 4px 6px -1px rgba(0,0,0,.12)">
         <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #334155;padding-bottom:10px;margin-bottom:12px;flex-wrap:wrap;gap:10px">
-            <span style="font-weight:700;color:#34d399;font-size:1.1em;letter-spacing:.5px">🛡️ CRUCIBLE v7.3 — GROUNDED DETERMINISTIC VERIFICATION SEAL</span>
-            <span style="background:#059669;color:#fff;padding:4px 12px;border-radius:4px;font-weight:700;font-size:.9em">[PASS] CONSTITUTIONAL COMPLIANCE (V7.3 GROUNDED)</span>
+            <span style="font-weight:700;color:#34d399;font-size:1.1em;letter-spacing:.5px">🛡️ CRUCIBLE v7.4 — GROUNDED DETERMINISTIC VERIFICATION SEAL</span>
+            <span style="background:#059669;color:#fff;padding:4px 12px;border-radius:4px;font-weight:700;font-size:.9em">[PASS] CONSTITUTIONAL COMPLIANCE (V7.4 GROUNDED)</span>
         </div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;font-size:.9em;color:#cbd5e1">
-            <div><strong>Validator:</strong> <code>crucible_linter.py v7.3</code></div>
+            <div><strong>Validator:</strong> <code>crucible_linter.py v7.4</code></div>
             <div><strong>Payload:</strong> {self.result.lines} lines | {self.result.chars:,} chars</div>
             <div><strong>Rhetorical Hygiene:</strong> {w_text}</div>
             <div><strong>Active Layers:</strong> {layers_text}</div>
@@ -1250,12 +1302,12 @@ class CrucibleLinter:
             <div><strong>Verified:</strong> {timestamp}</div>
         </div>
         <div style="margin-top:10px;font-size:.82em;color:#94a3b8;border-top:1px dashed #334155;padding-top:8px">
-            Deterministic Verification Stamp (v7.3) — compiled from verified Markdown via structural heading analysis, regex constraints, and primary source cross-checking. Unverified drafts lack this seal.
+            Deterministic Verification Stamp (v7.4) — compiled from verified Markdown via structural heading analysis, regex constraints, and primary source cross-checking. Unverified drafts lack this seal.
         </div>
     </div>"""
 
     def _build_full_html(self, lang_code: str, html_body: str, seal_html: str) -> str:
-        title_prefix = "Mayın Tarlası V7.3" if lang_code == "tr" else "CRUCIBLE v7.3"
+        title_prefix = "Mayın Tarlası V7.4" if lang_code == "tr" else "CRUCIBLE v7.4"
         work_match = re.search(
             r'(?i)\*\*(?:İncelenen Eser|Subject Work|Investigated Work)\s*:\*\*\s*(.+)',
             self.full_text
@@ -1306,7 +1358,7 @@ class CrucibleLinter:
 def print_report(result: LintResult):
     """Print a formatted terminal report."""
     print("=" * 72)
-    print("🔍 CRUCIBLE v7.3 — GROUNDED DETERMINISTIC AUDIT & LINTER PIPELINE")
+    print("🔍 CRUCIBLE v7.4 — GROUNDED DETERMINISTIC AUDIT & LINTER PIPELINE")
     print(f"📄 Target: {os.path.basename(result.path)}")
     print(f"📊 Lines: {result.lines} | Characters: {result.chars:,}")
     print(f"🌐 Language: {result.detected_language.upper()}")
@@ -1352,7 +1404,7 @@ def print_report(result: LintResult):
 
 def main():
     parser = argparse.ArgumentParser(
-        description='CRUCIBLE v7.3 — Grounded Deterministic Epistemic Audit Linter',
+        description='CRUCIBLE v7.4 — Grounded Deterministic Epistemic Audit Linter',
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
 Examples:

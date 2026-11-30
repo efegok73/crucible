@@ -1,9 +1,9 @@
-# ⚖️ CRUCIBLE (Mayın Tarlası Modeli v7.3) — KULLANICI VE METODOLOJİ KILAVUZU
+# ⚖️ CRUCIBLE (Mayın Tarlası Modeli v7.4) — KULLANICI VE METODOLOJİ KILAVUZU
 
 **Yapay zekâyı diplomatik bir metin özetleyicisinden, birincil kaynak metne dayalı, acımasız ve berrak bir bilimsel hakeme dönüştüren açık kaynak denetim çerçevesi.**
 
 [![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-blue.svg)](LICENSE)
-[![Versiyon](https://img.shields.io/badge/Versiyon-7.3-emerald.svg)](CHANGELOG.md)
+[![Versiyon](https://img.shields.io/badge/Versiyon-7.4-emerald.svg)](CHANGELOG.md)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-informational.svg)](https://www.python.org/)
 
 > *Uluslararası Açık Kaynak Adı:* ***CRUCIBLE*** *| Özgün Kurucu Mimari:* ***Mayın Tarlası*** *(Gizli varsayımların ya sınandığı ya da havaya uçtuğu diyalektik stres testi arazisi)*

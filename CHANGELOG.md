@@ -5,6 +5,16 @@ All notable changes to the CRUCIBLE framework will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.4.0] - 2026-11-30
+
+### Fixed & Hardened (Non-Agentic Web & Scholarly Transliteration Tolerance)
+- **External Marker Scope Expansion (`L6`)** — Expanded `external_marker_re` detection in `crucible_linter.py` to inspect the 3rd column (`cols[2]`: `Kaynak Durumu & Türü`), ensuring `[DIŞ KAYNAK]` or `[EXTERNAL]` tags placed in the designated status column properly exempt rows from primary source matching.
+- **Multi-Anchor Cell Sanitization (`L7`)** — Upgraded `clean_source` stripping regex to `r'`?\[P:[^\]]+\]`?'`, cleanly stripping comma-separated and ranged anchors (e.g. `[P:0018, P:0022]`) and preventing orphan bracket fragments (`P:0022]`) from triggering false `[FAIL: UNGROUNDED ARTIFACT]` errors.
+- **Islamic Studies & Orientalist Transliteration Normalization (`L8`)** — Added `normalize_scholarly_transliteration` to bridge scholarly diacritic variants (`ż, ḍ -> d`, `ṣ -> s`, `ḥ, ḫ -> h`, `ṭ -> t`, `ẓ, ẕ -> z`, `ʿ, ʾ -> remove`, `ā, î, û -> a, i, u`) and collapsed spaced hyphens (`el - Medîne` -> `el-Medîne`), resolving false ungrounded alarms on Arabic/Islamic philosophy titles; expanded `_TR_ALPHA` character set.
+- **PDF Line-Wrap Whitespace / Soft-Hyphen Quote Tolerance (`L9`)** — Introduced compact whitespace and soft-hyphen (`\xad`) fallback matching for quote verification, tolerating PDF extraction artifacts where line-wrapped words are split with internal spaces (e.g. `dev letlerine` vs. `devletlerine`).
+- **Prompt Guards for Non-Agentic LLMs (`L10`)** — Hardened `templates/CRUCIBLE_WEB_PROMPT_TR.md` and `CRUCIBLE_WEB_PROMPT_EN.md` with explicit prohibitions against writing conceptual prose in the "Dayandığı Temel Kaynak" column and enforced canonical 4-column table headers.
+- **Expanded Unit Tests (`L11`)** — Added 4 new regression tests to `scripts/test_crucible_linter.py` (34 total tests, 100% PASS; all 18 showcase cases and root Moncrieff report verified backward compatible).
+
 ## [7.3.0] - 2026-11-27
 
 ### Fixed & Hardened (3-Model Stress Test & L1–L5 Audit)
