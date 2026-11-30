@@ -4,7 +4,7 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/Version-7.4-emerald.svg)](CHANGELOG.md)
-[![Whitepaper](https://img.shields.io/badge/Whitepaper-Technical_Report-blueviolet.svg)](docs/CRUCIBLE_v7.1_Whitepaper.md)
+[![Whitepaper](https://img.shields.io/badge/Whitepaper-Technical_Report-blueviolet.svg)](docs/CRUCIBLE_v6_Whitepaper.md)
 [![Benchmarks](https://img.shields.io/badge/Benchmarks-9_Cases_Validated-success.svg)](docs/BENCHMARKS.md)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-informational.svg)](https://www.python.org/)
 
@@ -89,33 +89,38 @@ An audit is worthless if the researcher cannot immediately grasp the exact metho
 
 ## Quick Start Guide
 
-### 💻 Option A (Recommended): Autonomous Agentic IDE
-*(Antigravity, Cursor, VS Code + Roo/Cline, or Claude Code)*
+### Step 0: Local Setup (Required for All Verified Workflows)
 
-1. **Open Workspace:** Open the `crucible` repository in your agentic IDE.
-2. **Place Primary Document:** Put your PDF, Word, or Markdown document in your working directory (e.g., `data/` or `sources/`).
+1. **Download CRUCIBLE:** Clone via Git (`git clone https://github.com/efegok73/crucible.git`) or click the green **Code → Download ZIP** button and extract it.
+2. **Install Python Dependencies:** Ensure **Python 3.10+** is installed, then run:
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+---
+
+### 💻 Option 1 (Verified): Antigravity
+
+1. **Open & Trust Workspace:** Open the `crucible` folder in Antigravity and click **Trust** when prompted.
+2. **Place Primary Document:** Put your PDF, Word (`.docx`), or Markdown file in your working folder (e.g., `CALISMALARIM/` or `data/`).
 3. **Ground-Truth Immutability (v7.4 Rule):** Do NOT chunk or summarize. Deterministic indexing is mandatory: The agent automatically runs `python scripts/index_source.py data/paper.pdf -o data/paper_indexed.txt` to generate `[P:xxxx]` coordinates, and enforces strict Single-Document Grounding (routing unverified external literature checks solely to Section 5 as `[EXTERNAL VERIFICATION CANDIDATE]`).
 4. **Issue Command:**
    > *"CRUCIBLE audit: @data/paper.pdf"*  
    *(Or: "Audit `@data/paper.pdf` using CRUCIBLE v7.4. Execute the primary audit in the native substrate language of the paper, then localize with dual anchors and run crucible_linter.py until verified.")*
-5. **Inspect Sealed Output:** The agent runs the linter and compiles the final verified HTML monograph with the green verification seal.
-
-> 📘 **ChatGPT Desktop (Codex) Step-by-Step Guide (TR):** [`docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf`](docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf)
+5. **Approve 3 Phases & Inspect Sealed Output:** The agent pauses after Phase 1 and Phase 2 for your *"Continue"* approval, then runs `scripts/crucible_linter.py` until **`[PASS]`** and compiles the final `.html` report. *(Recommended: use a high-reasoning frontier model rather than lightweight/fast models.)*
 
 ---
 
-### 🌐 Option B: Direct Web Interface
-*(Claude.ai, ChatGPT Plus, Google AI Studio — Zero Setup)*
+### 🖥️ Option 2 (Verified): ChatGPT Desktop (Codex)
 
-1. Copy the system prompt from [`templates/CRUCIBLE_WEB_PROMPT_EN.md`](templates/CRUCIBLE_WEB_PROMPT_EN.md) (or [`_TR.md`](templates/CRUCIBLE_WEB_PROMPT_TR.md)).
-2. Paste into the web model with your full document.
-3. Save the resulting output to `report.md`.
-4. Run the local deterministic linter:
-   ```bash
-   pip install markdown pypdf
-   python scripts/crucible_linter.py report.md --source paper.pdf
-   ```
-   The linter validates structure, Claim-Source matrices, paragraph anchors, and language parity before producing `report.html` with the official green **`[PASS]`** seal.
+1. Extract `crucible-main` into `Documents\Codex\crucible-main`, open that folder in **ChatGPT Desktop (File → Open Folder)**, and trust the workspace.
+2. Place your document inside a subfolder (e.g., `CALISMALARIM\`) and issue:
+   > `CRUCIBLE analizine sok: CALISMALARIM\paper.pdf` *(or `CRUCIBLE audit: ...`)*
+3. Approve the 3 interactive phases as prompted; the agent runs `index_source.py` and `crucible_linter.py` locally.
+
+> 📘 **Step-by-Step Illustrated Guide (TR):** [`docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf`](docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf)
+
+> **Scope Note:** Currently, only **Antigravity** and **ChatGPT Desktop (Codex)** have been end-to-end verified. Other IDEs, desktop apps, and direct web interfaces (using [`templates/CRUCIBLE_WEB_PROMPT_EN.md`](templates/CRUCIBLE_WEB_PROMPT_EN.md) / [`_TR.md`](templates/CRUCIBLE_WEB_PROMPT_TR.md) + manual `crucible_linter.py`) will be added here once systematically tested.
 
 ---
 

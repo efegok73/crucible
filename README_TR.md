@@ -114,40 +114,41 @@ Bu bir **kitap arka kapağı tanıtımıdır**; bilimsel bir analiz değildir. H
 
 ## Hızlı Başlangıç: Adım Adım Uygulama Kılavuzu
 
-### 💻 Seçenek A (Tavsiye Edilen): Ajanik IDE ile Otonom Denetim
-*(Antigravity, Cursor, VS Code veya Claude Code kullananlar için)*
+### Adım 0: Yerel Kurulum (Tüm Doğrulanmış Ortamlar İçin Ortak Ön Şart)
 
-Bu modda dosyaları tek tek kopyalayıp yapıştırmazsınız; klasördeki anayasa dosyalarını devralan ajan tüm süreci ve doğrulamayı otonom yürütür:
+1. **CRUCIBLE'ı İndirin:** Git ile klonlayın (`git clone https://github.com/efegok73/crucible.git`) veya yeşil renkli **Code → Download ZIP** butonuyla indirip klasöre çıkarın.
+2. **Python Bağımlılıklarını Kurun:** Bilgisayarınızda **Python 3.10+** kurulu olduğundan emin olun ve proje klasöründe şu komutu çalıştırın:
+   ```bash
+   pip install -r requirements.txt
+   ```
 
-1. **Çalışma Klasörünü Açın:**  
-   IDE'nizi açarak `crucible` reposunu çalışma alanı olarak yükleyin.
-2. **Belgenizi Yerleştirin:**  
-   İncelenecek eseri (PDF, Word veya Markdown) çalışma klasörünüze (örneğin `data/` veya `kaynaklar/`) ekleyin.
+---
+
+### 💻 Seçenek 1 (Doğrulanmış): Antigravity
+
+Bu modda klasördeki anayasa dosyalarını (`AGENTS.md`) devralan ajan, indeksleme ve linter doğrulamasını otonom yürütür:
+
+1. **Çalışma Klasörünü Açın ve Güvenin:** Antigravity'de `crucible` klasörünü açın ve istendiğinde **Trust** onayı verin.
+2. **Belgenizi Yerleştirin:** İncelenecek eseri (PDF, Word veya Markdown) çalışma klasörünüze (örneğin `CALISMALARIM/` veya `data/`) ekleyin.
 3. **Kaynak Metin Dokunulmazlığı (v7.4 Kuralı):**  
    - Eseri asla 20-25 sayfalık parçalara bölmeyin veya özetlemeyin.
    - İndeksleme adımı deterministik çıpalama için zorunludur: Ajan, analiz öncesinde otomatik olarak `python scripts/index_source.py data/eser.pdf -o data/eser_indeksli.txt` komutuyla `[P:xxxx]` kütüğünü oluşturur ve yalnızca o tek birincil belgeye odaklanır (doğrulanmamış dış literatür kontrollerini yalnızca 5. Bölüme `[DIŞ DOĞRULAMA ADAYI]` olarak yazar).
 4. **Komut Verin:**  
    > *"CRUCIBLE analizine al: @data/eser.pdf"*  
    *(Veya: "Klasördeki `@data/eser.pdf` eserini CRUCIBLE v7.4 kurallarıyla analiz et. Kaynak dilde birincil denetimi mühürle, ardından hedef dilde akıcı ve berrak yerelleştirilmiş raporu üretip linter'ı çalıştır.")*
-5. **Mühürlü Çıktıyı Alın:**  
-   Ajan analizi tamamlar, `scripts/crucible_linter.py` çalıştırıp `[PASS]` alır ve yayına hazır `.html` raporunu üretir.
-
-> 📘 **ChatGPT Masaüstü (Codex) Adım Adım Kurulum Kılavuzu (PDF):** [`docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf`](docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf)
+5. **3 Fazlı Onayı Verin ve Mühürlü Çıktıyı Alın:** Ajan Faz 1 ve Faz 2 sonunda durup *"Devam"* onayınızı bekler; Faz 3 sonrasında `scripts/crucible_linter.py` çalıştırıp `[PASS]` alır ve yayına hazır `.html` raporunu üretir. *(Öneri: Küçük/hızlı modeller yerine yüksek akıl yürütmeli üst seviye modelleri seçin.)*
 
 ---
 
-### 🌐 Seçenek B: Web Arayüzü ile Doğrudan Denetim
-*(Claude.ai, ChatGPT Plus, Google AI Studio kullananlar için — Sıfır Kurulum)*
+### 🖥️ Seçenek 2 (Doğrulanmış): ChatGPT Masaüstü (Codex)
 
-1. [`templates/CRUCIBLE_WEB_PROMPT_TR.md`](templates/CRUCIBLE_WEB_PROMPT_TR.md) (veya İngilizce kaynaklar için [`CRUCIBLE_WEB_PROMPT_EN.md`](templates/CRUCIBLE_WEB_PROMPT_EN.md)) dosyasındaki metni kopyalayın.
-2. Web sohbetine yapıştırın ve yanına tam metin dosyanızı ekleyin.
-3. Üretilen analitik metni kaydedin (`rapor.md`).
-4. Terminalden deterministik linter denetimini çalıştırın:  
-   ```bash
-   pip install markdown pypdf
-   python scripts/crucible_linter.py rapor.md --source eser.pdf
-   ```  
-   Linter; zorunlu 5 bölümü, Katman 8 tablosunu, alıntıların doğruluğunu ve dil paritesini denetler. Onaylanan rapora resmi yeşil **`[PASS]`** mührü basılır ve `rapor.html` derlenir.
+1. `crucible-main` klasörünü `Documents\Codex\crucible-main` altına çıkarın, **ChatGPT Desktop → Dosya → Klasörü Aç** ile seçin ve güven onayı verin.
+2. Belgenizi bir alt klasöre (`CALISMALARIM\`) koyup `"CRUCIBLE analizine sok: CALISMALARIM\eser.pdf"` komutunu verin.
+3. ChatGPT 3 faz boyunca onayınızı alarak yerel terminalde `index_source.py` ve `crucible_linter.py` araçlarını çalıştırır.
+
+> 📘 **Adım Adım Resimli/Detaylı Kurulum Kılavuzu (PDF):** [`docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf`](docs/tr/CRUCIBLE_ChatGPT_Sade_Kullanim_Kilavuzu.pdf)
+
+> **Kapsam Notu:** Şu aşamada yalnızca **Antigravity** ve **ChatGPT Masaüstü (Codex)** ortamları uçtan uca doğrulanmıştır. Diğer IDE, masaüstü ve web arayüzleri (`templates/CRUCIBLE_WEB_PROMPT_TR.md` / `_EN.md`) sistematik olarak test edildikçe bu kılavuza eklenecektir.
 
 ---
 
